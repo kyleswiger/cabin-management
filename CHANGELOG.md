@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.2](https://github.com/kyleswiger/cabin-management/compare/v1.1.1...v1.1.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **backend:** property-timezone dates, exact admin check, no member resurrection, atomic booking ([#41](https://github.com/kyleswiger/cabin-management/issues/41)) ([dde729b](https://github.com/kyleswiger/cabin-management/commit/dde729bd42f2abfec431c62ddb2df5427cc91301))
+* **deps:** bump the prod-minor-patch group in /backend with 10 updates ([#37](https://github.com/kyleswiger/cabin-management/issues/37)) ([101397b](https://github.com/kyleswiger/cabin-management/commit/101397b429de5deaba3332a3abc11b4bb0496992))
+* **deps:** bump the prod-minor-patch group in /frontend with 3 updates ([#32](https://github.com/kyleswiger/cabin-management/issues/32)) ([60272c3](https://github.com/kyleswiger/cabin-management/commit/60272c30be545a03a939fb3025ef5ee03b7daa08))
+* release layer fallback, security headers, cache headers, login error, Dependabot ([#26](https://github.com/kyleswiger/cabin-management/issues/26)) ([dd8d7a2](https://github.com/kyleswiger/cabin-management/commit/dd8d7a23b50a36606e6060dde51b8d4e49b9f99e))
+
 ## [1.1.1](https://github.com/kyleswiger/cabin-management/compare/v1.1.0...v1.1.1) (2026-09-03)
 
 
