@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.165",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
     "typescript": "^7.0.2"
