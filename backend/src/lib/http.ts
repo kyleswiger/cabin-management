@@ -35,13 +35,40 @@ export function getCaller(event: APIGatewayProxyEventV2WithJWTAuthorizer): Calle
   const claims = event.requestContext.authorizer?.jwt?.claims ?? {};
   const sub = String(claims.sub ?? "");
   if (!sub) throw new ApiError(401, "Unauthenticated");
-  const groupsRaw = String(claims["cognito:groups"] ?? "");
   return {
     sub,
     email: String(claims.email ?? ""),
     name: String(claims.name ?? claims.email ?? ""),
-    isAdmin: groupsRaw.includes("admin"),
+    isAdmin: parseGroups(claims["cognito:groups"]).includes("admin"),
   };
+}
+
+/**
+ * Normalise the `cognito:groups` claim into a list of group names.
+ *
+ * The HTTP API JWT authorizer flattens array claims into a string like `[admin family]`
+ * (space separated, bracketed); other paths (REST authorizers, tests, a future authorizer
+ * change) can deliver a real array, a JSON array string, or a comma separated list. Admin
+ * checks must be an exact entry match: a substring test would grant admin to any group whose
+ * name merely contains "admin" (e.g. "not-admin").
+ */
+export function parseGroups(raw: unknown): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (Array.isArray(raw)) return raw.map((g) => String(g).trim()).filter(Boolean);
+  let s = String(raw).trim();
+  if (s.startsWith("[") && s.endsWith("]")) {
+    try {
+      const parsed: unknown = JSON.parse(s);
+      if (Array.isArray(parsed)) return parsed.map((g) => String(g).trim()).filter(Boolean);
+    } catch {
+      // Not JSON: the authorizer's "[a b]" form. Fall through and split it.
+    }
+    s = s.slice(1, -1);
+  }
+  return s
+    .split(/[\s,]+/)
+    .map((g) => g.replace(/^["']|["']$/g, "").trim())
+    .filter(Boolean);
 }
 
 /** YYYY-MM-DD validation */
