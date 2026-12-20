@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
       - name: Placeholder artifacts for validate
         # validate evaluates filebase64sha256() on the Lambda/layer zips; real
         # artifacts come from the backend build and the layer workflow.
