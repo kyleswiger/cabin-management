@@ -33,7 +33,7 @@ jobs:
       - name: Build layer
         run: ./build.sh
         working-directory: backend/layers/sharp-heif
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sharp-heif-layer
           path: backend/layers/sharp-heif/dist/layer.zip
