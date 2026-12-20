@@ -33,6 +33,12 @@ jobs:
   # on every change; attaching that zip to the release makes each release
   # self-contained — a profile repo deploying tag vX.Y.Z fetches the exact layer
   # that tag was tested with, with no cross-repo artifact token.
+  #
+  # Workflow artifacts expire (layer-build.yml keeps them 90 days) and the layer
+  # rarely changes, so the artifact is often gone by release time. The fallback
+  # is the previous release's layer.zip, which is only safe while the layer
+  # sources are unchanged since that tag — checked below. If neither source
+  # works the job fails: a release must never ship without layer.zip.
   layer-asset:
     needs: release
     if: needs.release.outputs.release_created == 'true'
@@ -45,19 +51,36 @@ jobs:
         with:
           fetch-depth: 0 # release-please just pushed the tag; a shallow clone cannot see it
 
-      - name: Download the most recent successful layer build
+      - name: Fetch layer.zip (latest layer build, else previous release)
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag_name }}
+          LAYER_DIR: backend/layers/sharp-heif
         run: |
+          mkdir -p dist
           RUN_ID=$(gh run list -w sharp-heif-layer -b main --status success -L 1 \
-            --json databaseId -q '.[0].databaseId')
-          if [ -z "$RUN_ID" ]; then
-            echo "::error::No successful sharp-heif-layer run on main. Run that workflow, then re-run this job." >&2
+            --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$RUN_ID" ] && gh run download "$RUN_ID" -n sharp-heif-layer -D dist && [ -s dist/layer.zip ]; then
+            echo "Using layer from sharp-heif-layer run $RUN_ID"
+          else
+            echo "::warning::No downloadable sharp-heif-layer artifact (run '${RUN_ID:-none}'; expired?). Falling back to a previous release's layer.zip."
+            rm -f dist/layer.zip
+            for PREV in $(gh release list --exclude-drafts -L 50 --json tagName -q '.[].tagName' | grep -vxF "$TAG"); do
+              if ! git diff --quiet "$PREV" "$TAG" -- "$LAYER_DIR"; then
+                echo "::error::$LAYER_DIR changed between $PREV and $TAG, so no earlier release's layer.zip matches this tag. Run the sharp-heif-layer workflow on main, then re-run this job." >&2
+                exit 1
+              fi
+              if gh release download "$PREV" -p layer.zip -D dist --clobber && [ -s dist/layer.zip ]; then
+                echo "Re-attaching layer.zip from release $PREV (layer sources unchanged since)"
+                break
+              fi
+              rm -f dist/layer.zip
+            done
+          fi
+          if [ ! -s dist/layer.zip ]; then
+            echo "::error::No layer.zip from a sharp-heif-layer artifact or any previous release. Run the sharp-heif-layer workflow on main, then re-run this job." >&2
             exit 1
           fi
-          echo "Using layer from run $RUN_ID"
-          gh run download "$RUN_ID" -n sharp-heif-layer -D dist
-          test -s dist/layer.zip
 
       - name: Attach layer.zip to the release
         env:

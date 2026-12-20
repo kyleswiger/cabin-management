@@ -28,6 +28,15 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => Promise<vo
     }
   };
 
+  // Messages belong to the screen that produced them: a failed sign-in must not
+  // show above the reset form. Submit handlers set the mode directly so their
+  // success notice (e.g. "Check your email…") survives the switch.
+  const switchMode = (next: Mode) => {
+    setError("");
+    setInfo("");
+    setMode(next);
+  };
+
   const submitLogin = (e: FormEvent) => {
     e.preventDefault();
     void run(async () => {
@@ -89,7 +98,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => Promise<vo
               {busy ? "Signing in…" : "Sign in"}
             </button>
             <p style={{ textAlign: "center", marginTop: "0.9rem" }}>
-              <button type="button" className="linkbtn" onClick={() => setMode("reset-request")}>
+              <button type="button" className="linkbtn" onClick={() => switchMode("reset-request")}>
                 Forgot password?
               </button>
             </p>
@@ -119,7 +128,7 @@ export default function LoginPage({ onSignedIn }: { onSignedIn: () => Promise<vo
               {busy ? "Sending…" : "Email me a reset code"}
             </button>
             <p style={{ textAlign: "center", marginTop: "0.9rem" }}>
-              <button type="button" className="linkbtn" onClick={() => setMode("login")}>
+              <button type="button" className="linkbtn" onClick={() => switchMode("login")}>
                 Back to sign in
               </button>
             </p>

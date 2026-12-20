@@ -128,7 +128,7 @@ locals {
 
 module "cicd_role" {
   count  = local.cicd_enabled ? 1 : 0
-  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/github-oidc-role?ref=v1.0.0"
+  source = "github.com/kyleswiger/aws-deployment-tooling//terraform-modules/github-oidc-role?ref=v1.1.0"
 
   name_prefix    = "${var.project}-deploy"
   github_repo    = var.cicd_repo

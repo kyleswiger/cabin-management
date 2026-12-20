@@ -31,6 +31,13 @@ data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
 
+# Managed response headers policy: HSTS, X-Content-Type-Options: nosniff,
+# X-Frame-Options: SAMEORIGIN, Referrer-Policy: strict-origin-when-cross-origin,
+# X-XSS-Protection. Deliberately no CSP.
+data "aws_cloudfront_response_headers_policy" "security_headers" {
+  name = "Managed-SecurityHeadersPolicy"
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   default_root_object = "index.html"
@@ -58,13 +65,14 @@ resource "aws_cloudfront_distribution" "site" {
   # so an unauthorized /media/* request (CloudFront 403) returns the app shell
   # with a 200 instead of a bare 403 — cosmetic only, no object bytes leak.
   ordered_cache_behavior {
-    path_pattern           = "/media/*"
-    target_origin_id       = "s3-media"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
-    trusted_key_groups     = [aws_cloudfront_key_group.media.id]
+    path_pattern               = "/media/*"
+    target_origin_id           = "s3-media"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
+    trusted_key_groups         = [aws_cloudfront_key_group.media.id]
 
     function_association {
       event_type   = "viewer-request"
@@ -73,12 +81,13 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   default_cache_behavior {
-    target_origin_id       = "s3-site"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
-    compress               = true
+    target_origin_id           = "s3-site"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
+    compress                   = true
   }
 
   # SPA routing: send S3 403/404 back as the app shell.
