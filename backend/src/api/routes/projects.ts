@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ddb, GetCommand, PutCommand, DeleteCommand, TABLE, queryType, getSettings } from "../../lib/db.js";
-import { ApiError, type Caller } from "../../lib/http.js";
+import { ApiError, todayISO, type Caller } from "../../lib/http.js";
 import { getProfile, listProfiles } from "../../lib/users.js";
 import { sendSms } from "../../lib/sms.js";
 import { APP_NAME } from "../../lib/branding.js";
@@ -125,7 +125,7 @@ export async function addContribution(
     userId: caller.sub,
     userName: profile?.name ?? caller.name,
     amount,
-    date: typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : new Date().toISOString().slice(0, 10),
+    date: typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : todayISO(),
     note: typeof body.note === "string" ? body.note : "",
   };
   await ddb.send(
