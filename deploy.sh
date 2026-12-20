@@ -134,7 +134,15 @@ if [ -d "$PROFILE/public" ]; then
 fi
 
 echo "==> Uploading site to s3://$BUCKET"
-aws s3 sync frontend/dist "s3://$BUCKET" --delete
+# Vite content-hashes everything under assets/, so those files can be cached
+# forever; index.html must revalidate or browsers keep pointing at old hashes.
+# Order matters: new assets land before the index.html that references them.
+# (Profile public/ files must not go under assets/ — they are not hashed.)
+aws s3 sync frontend/dist/assets "s3://$BUCKET/assets" --delete \
+  --cache-control "public,max-age=31536000,immutable"
+aws s3 sync frontend/dist "s3://$BUCKET" --delete \
+  --exclude "assets/*" --exclude "index.html"
+aws s3 cp frontend/dist/index.html "s3://$BUCKET/index.html" --cache-control "no-cache"
 
 echo "==> Invalidating CloudFront cache"
 aws cloudfront create-invalidation --distribution-id "$DIST_ID" --paths "/*" >/dev/null
