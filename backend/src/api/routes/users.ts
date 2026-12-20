@@ -7,7 +7,7 @@ import {
 } from "@aws-sdk/client-cognito-identity-provider";
 import { ddb, DeleteCommand, TABLE } from "../../lib/db.js";
 import { ApiError, type Caller } from "../../lib/http.js";
-import { getProfile, listProfiles, putProfile, ensureProfile, type Profile } from "../../lib/users.js";
+import { getProfile, listProfiles, putProfile, ensureProfile, putRemovalTombstone, type Profile } from "../../lib/users.js";
 
 const cognito = new CognitoIdentityProviderClient({});
 const USER_POOL_ID = process.env.USER_POOL_ID!;
@@ -141,6 +141,10 @@ export async function removeUser(caller: Caller, id: string): Promise<void> {
   if (id === caller.sub) throw new ApiError(400, "You cannot remove yourself");
   const profile = await getProfile(id);
   if (!profile) throw new ApiError(404, "User not found");
+  // Tombstone first, so there is never a moment where the profile is gone but a still-valid
+  // token could have GET /me recreate it. (Revoking issued tokens outright would need
+  // cognito-idp:AdminUserGlobalSignOut, which the Lambda role does not grant.)
+  await putRemovalTombstone(id);
   try {
     await cognito.send(new AdminDeleteUserCommand({ UserPoolId: USER_POOL_ID, Username: profile.email }));
   } catch (err) {

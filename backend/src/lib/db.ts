@@ -1,5 +1,13 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+  QueryCommand,
+  DeleteCommand,
+  UpdateCommand,
+  TransactWriteCommand,
+} from "@aws-sdk/lib-dynamodb";
 
 export const TABLE = process.env.TABLE_NAME!;
 
@@ -8,7 +16,7 @@ export const ddb = DynamoDBDocumentClient.from(client, {
   marshallOptions: { removeUndefinedValues: true },
 });
 
-export { GetCommand, PutCommand, QueryCommand, DeleteCommand, UpdateCommand };
+export { GetCommand, PutCommand, QueryCommand, DeleteCommand, UpdateCommand, TransactWriteCommand };
 
 /** Query all items of one entity type via GSI1 (GSI1PK = entity type, GSI1SK = sort field). */
 export async function queryType<T = Record<string, unknown>>(type: string, opts?: { skBetween?: [string, string] }): Promise<T[]> {
