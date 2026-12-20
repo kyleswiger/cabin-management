@@ -26,7 +26,7 @@ export function reset(): void {
 function check(cond: string | undefined, current: Item | undefined, names: Record<string, string> = {}, values: Item = {}): boolean {
   if (!cond) return true;
   return cond.split(/\s+OR\s+/).some((clause) => {
-    clause = clause.trim().replace(/^\(|\)$/g, "");
+    clause = clause.trim();
     let m = clause.match(/^attribute_not_exists\((\S+)\)$/);
     if (m) return current === undefined || current[names[m[1]] ?? m[1]] === undefined;
     m = clause.match(/^attribute_exists\((\S+)\)$/);
