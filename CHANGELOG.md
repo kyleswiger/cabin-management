@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.3](https://github.com/kyleswiger/cabin-management/compare/v1.1.2...v1.1.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** bump amazon-cognito-identity-js ([#44](https://github.com/kyleswiger/cabin-management/issues/44)) ([c551159](https://github.com/kyleswiger/cabin-management/commit/c551159c31600f4edc71b0664133459ff3605ec6))
+* **deps:** bump the prod-minor-patch group in /backend with 10 updates ([#48](https://github.com/kyleswiger/cabin-management/issues/48)) ([de35b7f](https://github.com/kyleswiger/cabin-management/commit/de35b7f66381b03121c566928afc7176b38ee4ae))
+
 ## [1.1.2](https://github.com/kyleswiger/cabin-management/compare/v1.1.1...v1.1.2) (2026-12-20)
 
 
